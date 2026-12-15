@@ -1,173 +1,214 @@
-
 import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiArrowRight, FiCheckCircle, FiSend, FiLock } from "react-icons/fi";
 import { useAuth } from "../store/auth";
-import "../index.css";
+import { readResponse, postJSON, friendlyError } from "../api";
 
-const Contact = () => {
-  const { user } = useAuth();
+export default function Contact() {
+  const { token, user, services, loadingUser, profileError } = useAuth();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const service = state?.service || "";
+  function setService(value) {
+    navigate("/contact", {
+      replace: true,
+      state: { service: value, brief: state?.brief },
+    });
+  }
+  const [message, setMessage] = useState(state?.brief || "");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const next = { next: "/contact", service, brief: state?.brief };
+  const options = [
+    ...new Set(
+      [...services.map((item) => item.service), service].filter(Boolean),
+    ),
+  ];
 
-  const [contact, setContact] = useState({
-    message: "",
-  });
-
-  // Input change
-  const handleInput = (e) => {
-    const { name, value } = e.target;
-
-    setContact((previousContact) => ({
-      ...previousContact,
-      [name]: value,
-    }));
-  };
-
-  // Form submit
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-
+  async function submit(event) {
+    event.preventDefault();
+    if (!user || busy) return;
+    if (!message.trim()) return setError("Please describe your project.");
+    const contactData = {
+      username: user.username,
+      email: user.email,
+      message: (service ? `Service: ${service}\n\n` : "") + message.trim(),
+    };
+    setBusy(true);
+    setError("");
     try {
-      const contactData = {
-        username: user?.username || "",
-        email: user?.email || "",
-        message: contact.message,
-      };
-
-      console.log("SENDING CONTACT DATA:", contactData);
-
       const response = await fetch(
         "https://ed-backend-r5j2.onrender.com/api/auth/contact",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(contactData),
-        }
+        postJSON(contactData),
       );
-
-      console.log("CONTACT STATUS:", response.status);
-
-      const data = await response.json();
-
-      console.log("CONTACT RESPONSE:", data);
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Message not delivered"
-        );
-      }
-
-      alert("Message sent successfully");
-
-      // Message reset
-      setContact({
-        message: "",
-      });
-
-    } catch (error) {
-      console.log("CONTACT ERROR:", error);
-
-      alert(
-        error.message || "Something went wrong"
-      );
+      await readResponse(response);
+      setSent(true);
+      setMessage("");
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <section className="contact">
-      <div className="container">
-
-        <h1>Contact Us</h1>
-
-        <div className="contact-content">
-
-          {/* Left side - Image */}
-          <div className="contact-image">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2e7lqdt7l1LP4LVDCJOnS_IHnLD5iC_3Hy8hz45M_C_VT4ZsFIDWXPVU&s=10"
-              alt="Contact us"
-            />
-          </div>
-
-          {/* Right side - Form */}
-          <div className="contact-form">
-
-            <form onSubmit={handleFormSubmit}>
-
-              {/* Username */}
-              <div>
-                <label htmlFor="username">
-                  Username
+    <main className="contact wash">
+      <div className="wrap block contact-grid">
+        <div className="contact-copy">
+          <div className="eyebrow">Project enquiry</div>
+          <h1>
+            Tell us about
+            <br />
+            <span className="accent">your project.</span>
+          </h1>
+          <p className="lead">
+            A few details are enough to start. We’ll use your brief to
+            understand the scope and follow up by email.
+          </p>
+          <ul>
+            {[
+              "What should your customers be able to do?",
+              "Do you have an existing website?",
+              "Is there a target launch date?",
+            ].map((q) => (
+              <li key={q}>
+                <FiCheckCircle />
+                {q}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <section className="panel">
+          {sent ? (
+            <div className="form sent" role="status">
+              <span className="tile">
+                <FiCheckCircle />
+              </span>
+              <h2>Enquiry sent</h2>
+              <p>
+                Your message reached the studio. We have your contact email,{" "}
+                {user?.email}.
+              </p>
+              <button
+                className="btn outline"
+                onClick={() => {
+                  setSent(false);
+                  setService("");
+                }}
+              >
+                Send another enquiry
+              </button>
+            </div>
+          ) : loadingUser ? (
+            <p role="status">Loading your account…</p>
+          ) : !token || !user ? (
+            <div className="form">
+              <span className="tile">
+                <FiLock />
+              </span>
+              <h2>Continue with your account</h2>
+              {state?.brief && <blockquote>{state.brief}</blockquote>}
+              {profileError && (
+                <p role="alert" className="failure">
+                  {profileError}
+                </p>
+              )}
+              <p>
+                Sign in or create an account so the studio knows where to reply.
+              </p>
+              {options.length > 0 && (
+                <label>
+                  Service
+                  <select
+                    value={service}
+                    onChange={(e) => setService(e.target.value)}
+                  >
+                    <option value="">General enquiry</option>
+                    {options.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
                 </label>
-
-                <input
-                  type="text"
-                  name="username"
-                  id="username"
-                  value={user?.username || ""}
-                  readOnly
-                />
+              )}
+              <Link className="btn" to="/login" state={next}>
+                Sign in to continue <FiArrowRight />
+              </Link>
+              <Link className="btn outline" to="/register" state={next}>
+                Create account
+              </Link>
+            </div>
+          ) : (
+            <form className="form" onSubmit={submit}>
+              <h2>Project brief</h2>
+              <div className="who">
+                <strong>{user.username}</strong>
+                <small>{user.email}</small>
               </div>
-
-              {/* Email */}
-              <div>
-                <label htmlFor="email">
-                  Email
-                </label>
-
-                <input
-                  type="email"
-                  name="email"
-                  id="email"
-                  value={user?.email || ""}
-                  readOnly
-                />
-              </div>
-
-              {/* Message */}
-              <div>
-                <label htmlFor="message">
-                  Message
-                </label>
-
+              <label>
+                Service
+                <select
+                  value={service}
+                  onChange={(e) => setService(e.target.value)}
+                >
+                  <option value="">General enquiry</option>
+                  {options.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Message
                 <textarea
-                  name="message"
-                  id="message"
-                  rows="6"
-                  value={contact.message}
-                  onChange={handleInput}
+                  rows={6}
                   required
-                ></textarea>
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Describe what you would like to build…"
+                />
+              </label>
+              <div className="brief-help">
+                <div className="between">
+                  <small>Include a prompt</small>
+                  <small>{message.length} characters</small>
+                </div>
+                <div className="actions">
+                  {[
+                    ["Goals", "My main goal is "],
+                    ["Timeline", "I’d like to launch by "],
+                    ["Existing site", "My current website is "],
+                  ].map(([name, line]) => (
+                    <button
+                      className="prompt"
+                      type="button"
+                      key={name}
+                      disabled={message.includes(line)}
+                      onClick={(e) => {
+                        const field =
+                          e.currentTarget.form.querySelector("textarea");
+                        setMessage(
+                          (old) => (old.trim() ? old.trim() + "\n" : "") + line,
+                        );
+                        field.focus();
+                      }}
+                    >
+                      + {name}
+                    </button>
+                  ))}
+                </div>
               </div>
-
-              {/* Submit */}
-              <div>
-                <button type="submit">
-                  Submit
-                </button>
-              </div>
-
+              {error && (
+                <p role="alert" className="failure">
+                  {error}
+                </p>
+              )}
+              <button className="btn" disabled={busy}>
+                {busy ? "Sending…" : "Send enquiry"} <FiSend />
+              </button>
             </form>
-
-          </div>
-        </div>
-
-        {/* Google Maps */}
-        <div className="map">
-          <iframe
-            title="location-map"
-            src="https://www.google.com/maps/embed?pb=YOUR_EMBED_LINK_HERE"
-            width="100%"
-            height="450"
-            style={{ border: 0 }}
-            allowFullScreen
-            loading="lazy"
-          ></iframe>
-        </div>
-
+          )}
+        </section>
       </div>
-    </section>
+    </main>
   );
-};
-
-export default Contact;
-
+}

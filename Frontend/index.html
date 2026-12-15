@@ -2,9 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>front</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Web Studio designs and builds business websites, online stores and custom web apps. Explore services and send your project brief."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Web Studio</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("studio-theme") === "dark" ? "dark" : "light";
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,94 +1,67 @@
-import { NavLink } from "react-router-dom";
-import "../index.css"
+import { Link } from "react-router-dom";
+import { FiArrowRight, FiArrowUpRight, FiPlus } from "react-icons/fi";
+import Catalog from "../Components/Catalog";
+import Tour from "../Components/Tour";
+import Steps from "../Components/Steps";
+import Finish from "../Components/Finish";
 
-const Home = () => {
+const faq = [
+  [
+    "What should I send to get started?",
+    "Tell us who will use the site, what they need to do and when you want to launch. If you have an existing site, include its address.",
+  ],
+  [
+    "Can you update a website we already use?",
+    "Yes. We start with the parts your customers find difficult, such as a slow catalogue or a long enquiry form, and agree on which pages and integrations to keep.",
+  ],
+  [
+    "What does a starting price include?",
+    "The starting price is a guide for a basic scope. The number of pages, custom features and integrations affect the final estimate. We confirm those details before work starts.",
+  ],
+  [
+    "Can we review the site before launch?",
+    "Yes. You’ll get a preview to check the content, try the main customer journey and test it on your own devices before publishing.",
+  ],
+];
+
+export default function Home() {
   return (
-    <>
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="container grid-two">
-          <div className="hero-content">
-            <h1>Build Skills. Build Projects. Build Your Future.</h1>
-            <p>
-              We help you turn ideas into real, working products — from
-              concept to launch, with clean code and thoughtful design at
-              every step.
-            </p>
-            <div className="hero-buttons">
-              <NavLink to="/contact" className="btn">
-                Connect Now
-              </NavLink>
-              <NavLink to="/service" className="btn secondary-btn">
-                Learn More
-              </NavLink>
-            </div>
+    <main>
+      <Tour />
+      <section className="wrap block featured">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">Our services</div>
+            <h2>What we can build for you</h2>
           </div>
-
-          <div className="hero-image">
-            <img
-              src="https://m.media-amazon.com/images/I/81ZZUkunkkL._AC_UF894,1000_QL80_.jpg"
-              alt="Hero visual"
-              width={600}
-              height={500}
-            />
-          </div>
+          <Link className="link" to="/service">
+            All services <FiArrowRight />
+          </Link>
+        </div>
+        <Catalog preview />
+      </section>
+      <Steps />
+      <section className="wrap block split">
+        <div>
+          <div className="eyebrow">FAQ</div>
+          <h2>Before we start</h2>
+          <Link to="/contact" className="link space">
+            Ask a question <FiArrowUpRight />
+          </Link>
+        </div>
+        <div className="faq">
+          {faq.map(([q, a]) => (
+            <details key={q} name="faq">
+              <summary>
+                {q}
+                <FiPlus />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </div>
       </section>
-
-      {/* Analytics Section */}
-      <section className="section-analytics">
-        <div className="container grid-four">
-          <div className="stat">
-            <h2>500+</h2>
-            <p>Projects Completed</p>
-          </div>
-          <div className="stat">
-            <h2>50+</h2>
-            <p>Happy Clients</p>
-          </div>
-          <div className="stat">
-            <h2>10+</h2>
-            <p>Years of Experience</p>
-          </div>
-          <div className="stat">
-            <h2>100%</h2>
-            <p>Client Satisfaction</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Third Section — mirrored hero (image left, text right) */}
-      <section className="hero third-section">
-        <div className="container grid-two">
-          <div className="hero-image">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-z58EZRxHWNAgnJWKRLyA-8Sg_YaP_9lM00_r_mUEniVTYTVdgbYk2Zjv&s=10"
-              alt="About visual"
-              width={600}
-              height={500}
-            />
-          </div>
-
-          <div className="hero-content">
-            <h1>Design, Development, and Everything In Between</h1>
-            <p>
-              From landing pages to full-stack applications, we build
-              products that are fast, accessible, and built to grow with
-              your business.
-            </p>
-            <div className="hero-buttons">
-              <NavLink to="/about" className="btn">
-                Know More
-              </NavLink>
-              <NavLink to="/service" className="btn secondary-btn">
-                Our Services
-              </NavLink>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+      <Finish />
+    </main>
   );
-};
-
-export default Home;
+}

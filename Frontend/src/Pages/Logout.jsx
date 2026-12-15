@@ -2,21 +2,12 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../store/auth";
 
-const Logout = () => {
-
+export default function Logout() {
   const { logoutUser } = useAuth();
-
   const navigate = useNavigate();
-
   useEffect(() => {
-
     logoutUser();
-
-    navigate("/login");
-
+    navigate("/login", { replace: true });
   }, [logoutUser, navigate]);
-
   return null;
-};
-
-export default Logout;
+}
